@@ -1,30 +1,27 @@
 # BRAC Microfinance Daily Report
 
-A Next.js application for entering, storing, and reviewing daily microfinance reports.
+Next.js 16 + TypeScript + Tailwind CSS + MongoDB/Mongoose.
 
-## Stack
+## Local setup
+1. Install Node.js 22+.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local` and set `MONGODB_URI`.
+4. Run `npm run dev`.
 
-- Next.js App Router
-- TypeScript (strict mode)
-- Tailwind CSS
-- MongoDB with Mongoose
+## Features currently implemented
+- Dynamic report-entry form generated from `src/lib/report-fields.ts`.
+- Server-side validation and MongoDB persistence.
+- Duplicate serial-number protection per report date.
+- Date-filtered report list, CSV export, and browser print/PDF.
+- GitHub Actions lint, type-check, and build workflow.
 
-## Getting started
+## Important limitations before production
+- Several source-photo headings are unclear. Confirm labels, units, and formulas with a straight, high-resolution scan before using operational data.
+- Cumulative and achievement calculations are intentionally not automated until their official definitions are confirmed.
+- Authentication/authorization and audit logging are not implemented yet. Do not deploy this app publicly or enter real member/financial data until access control is added.
+- MongoDB Atlas must be configured using a private environment variable. Never commit credentials.
 
-1. Install Node.js 22 or later.
-2. Install dependencies: `npm install`.
-3. Copy `.env.example` to `.env.local`.
-4. Set your MongoDB Atlas connection string in `MONGODB_URI`.
-5. Start the development server: `npm run dev`.
-
-## Validation
-
+## Commands
 - `npm run lint`
 - `npm run typecheck`
 - `npm run build`
-
-## Project status
-
-Phase 1 foundation: project scaffold, initial dashboard shell, MongoDB connection utility, and CI workflow.
-
-The paper report's headings are not all legible in the uploaded photo. Confirm the final column names and calculation rules against a clear original before using this application for operational financial reporting.
