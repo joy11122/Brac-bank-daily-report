@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+import type { Session } from "next-auth";
 import { auth } from "@/lib/auth";
 
 type AppRole = "ADMIN" | "OPERATOR";
 type AccessResult =
-  | { user: NonNullable<Awaited<ReturnType<typeof auth>>["user"]>; response: null }
+  | { user: NonNullable<Session["user"]>; response: null }
   | { user: null; response: NextResponse };
 
 export async function requireUser(roles?: AppRole[]): Promise<AccessResult> {
