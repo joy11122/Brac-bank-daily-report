@@ -5,11 +5,13 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "next-auth/react";
 
-type Props = { authenticated: boolean; role?: string };
+type Props = { authenticated: boolean; role?: string; userName?: string | null };
 
-export default function SiteNavigation({ authenticated, role }: Props) {
+export default function SiteNavigation({ authenticated, role, userName }: Props) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const displayName = userName?.trim() || "My account";
   const links = authenticated
     ? [
         { href: "/", label: "Dashboard" },
@@ -43,26 +45,61 @@ export default function SiteNavigation({ authenticated, role }: Props) {
               {link.label}
             </Link>
           ))}
-          {authenticated ? (
-            <button type="button" onClick={() => signOut({ callbackUrl: "/login" })} className="ml-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-              Sign out
-            </button>
-          ) : null}
         </nav>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2">
           {authenticated ? (
-            <button type="button" onClick={() => signOut({ callbackUrl: "/login" })} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">
-              Sign out
-            </button>
-          ) : null}
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={profileOpen}
+                onClick={() => setProfileOpen((open) => !open)}
+                className="flex max-w-[150px] items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 sm:max-w-[220px]"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-900">
+                  {displayName.charAt(0).toUpperCase()}
+                </span>
+                <span className="truncate">{displayName}</span>
+                <span aria-hidden="true" className="text-xs">▾</span>
+              </button>
+              {profileOpen ? (
+                <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                  <div className="border-b border-slate-100 px-3 py-2">
+                    <p className="truncate text-sm font-semibold text-slate-900">{displayName}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">{role === "ADMIN" ? "Administrator" : "Operator"}</p>
+                  </div>
+                  {role === "ADMIN" ? (
+                    <Link role="menuitem" href="/admin/users" onClick={() => setProfileOpen(false)} className="mt-1 block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                      User Management
+                    </Link>
+                  ) : null}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => signOut({ callbackUrl: "/login" })}
+                    className="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-red-700 hover:bg-red-50"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div className="hidden items-center gap-1 md:flex">
+              {links.map((link) => (
+                <Link key={link.href} href={link.href} className={linkClass(link.href)}>{link.label}</Link>
+              ))}
+            </div>
+          )}
+
           <button
             type="button"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen((open) => !open)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 md:hidden"
           >
             <span aria-hidden="true" className="text-xl leading-none">{menuOpen ? "×" : "☰"}</span>
           </button>
