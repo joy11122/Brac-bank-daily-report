@@ -23,13 +23,13 @@ export default function ReportForm() {
   <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-3">
    <label className="text-sm font-medium">Report date<input required type="date" value={date} onChange={e=>setDate(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2"/></label>
    <label className="text-sm font-medium">Serial number<input required min="1" step="1" type="number" value={serial} onChange={e=>setSerial(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2"/></label>
-   <label className="text-sm font-medium">Member / group ID<input value={member} onChange={e=>setMember(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Enter ID"/></label>
+   <label className="text-sm font-medium">Member / Group ID *<input required value={member} onChange={e=>setMember(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Enter ID"/></label>
   </section>
   {grouped.map(({group,fields})=><section key={group} className="rounded-2xl border border-slate-200 bg-white p-5">
    <h2 className="mb-4 font-semibold text-slate-900">{group}</h2>
    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {fields.map(field=><label key={field.key} className="text-sm font-medium text-slate-700">{field.label}{field.unit?<span className="ml-1 text-xs text-slate-400">({field.unit})</span>:null}
-     <input type={field.kind==="number"?"number":"text"} min={field.kind==="number"?"0":undefined} step={field.kind==="number"?"any":undefined} value={values[field.key]??""} onChange={e=>setValues(prev=>({...prev,[field.key]:e.target.value}))} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"/>
+    {fields.map(field=><label key={field.key} className="text-sm font-medium text-slate-700">{field.label}{["previousDueCumulative","cumulativeAmount","cumulativeCount"].includes(field.key)?" (Auto)":""}{field.unit?<span className="ml-1 text-xs text-slate-400">({field.unit})</span>:null}
+     <input type={field.kind==="number"?"number":"text"} min={field.kind==="number"?"0":undefined} step={field.kind==="number"?"any":undefined} value={values[field.key]??""} disabled={["previousDueCumulative","cumulativeAmount","cumulativeCount"].includes(field.key)} onChange={e=>setValues(prev=>({...prev,[field.key]:e.target.value}))} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"/>
     </label>)}
    </div>
   </section>)}

@@ -8,7 +8,7 @@ export type ReportInput = {
 };
 
 function isRealDate(value: string) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + "T00:00:00.000Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
@@ -18,7 +18,9 @@ export function validateReport(input: unknown): { data?: ReportInput; error?: st
   const body = input as Record<string, unknown>;
   if (typeof body.reportDate !== "string" || !isRealDate(body.reportDate)) return { error: "A valid report date is required (YYYY-MM-DD)." };
   if (typeof body.serialNumber !== "number" || !Number.isSafeInteger(body.serialNumber) || body.serialNumber < 1) return { error: "Serial number must be a positive whole number." };
-  if (typeof body.memberGroupId !== "string" || body.memberGroupId.length > 100) return { error: "Member/group ID must be text (maximum 100 characters)." };
+  if (typeof body.memberGroupId !== "string" || !body.memberGroupId.trim() || body.memberGroupId.length > 100) {
+    return { error: "Member / Group ID is required (maximum 100 characters)." };
+  }
   if (!body.values || typeof body.values !== "object" || Array.isArray(body.values)) return { error: "Report values are required." };
   const source = body.values as Record<string, unknown>;
   const allowedKeys = new Set(REPORT_FIELDS.map(field => field.key));
