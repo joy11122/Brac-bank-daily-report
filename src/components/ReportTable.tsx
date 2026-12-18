@@ -58,8 +58,10 @@ export default function ReportTable() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to update report.");
-      const updated = result.data as Row;
-      setRows(current => current.map(row => row._id === updated._id ? updated : row));
+      const refreshResponse = await fetch("/api/reports" + (date ? "?date=" + encodeURIComponent(date) : ""));
+      const refreshResult = await refreshResponse.json();
+      if (!refreshResponse.ok) throw new Error(refreshResult.error || "Report saved, but the refreshed list could not be loaded.");
+      setRows(refreshResult.data as Row[]);
       setEditingId(null);
       setDraft(null);
     } catch (reason) {
@@ -75,7 +77,10 @@ export default function ReportTable() {
       const response = await fetch("/api/reports/" + id, { method: "DELETE" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to delete report.");
-      setRows(current => current.filter(row => row._id !== id));
+      const refreshResponse = await fetch("/api/reports" + (date ? "?date=" + encodeURIComponent(date) : ""));
+      const refreshResult = await refreshResponse.json();
+      if (!refreshResponse.ok) throw new Error(refreshResult.error || "Report deleted, but the refreshed list could not be loaded.");
+      setRows(refreshResult.data as Row[]);
       if (editingId === id) { setEditingId(null); setDraft(null); }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to delete report.");
@@ -170,9 +175,9 @@ export default function ReportTable() {
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="text-sm">Report date<input required type="date" value={draft.reportDate} onChange={event => setDraft({ ...draft, reportDate: event.target.value })} className="mt-1 w-full rounded-lg border p-2" /></label>
         <label className="text-sm">Serial number<input required min="1" step="1" type="number" value={draft.serialNumber} onChange={event => setDraft({ ...draft, serialNumber: event.target.value })} className="mt-1 w-full rounded-lg border p-2" /></label>
-        <label className="text-sm">Member / group ID<input value={draft.memberGroupId} onChange={event => setDraft({ ...draft, memberGroupId: event.target.value })} className="mt-1 w-full rounded-lg border p-2" /></label>
+        <label className="text-sm">Member / Group ID *<input required value={draft.memberGroupId} onChange={event => setDraft({ ...draft, memberGroupId: event.target.value })} className="mt-1 w-full rounded-lg border p-2" /></label>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{columns.map(field => <label key={field.key} className="text-sm">{field.label}<input type={field.kind === "number" ? "number" : "text"} min={field.kind === "number" ? "0" : undefined} step={field.kind === "number" ? "any" : undefined} value={draft.values[field.key] ?? ""} onChange={event => setDraft({ ...draft, values: { ...draft.values, [field.key]: event.target.value } })} className="mt-1 w-full rounded-lg border p-2" /></label>)}</div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{columns.map(field => <label key={field.key} className="text-sm">{field.label}{["previousDueCumulative","cumulativeAmount","cumulativeCount"].includes(field.key) ? " (Auto)" : ""}<input disabled={["previousDueCumulative","cumulativeAmount","cumulativeCount"].includes(field.key)} type={field.kind === "number" ? "number" : "text"} min={field.kind === "number" ? "0" : undefined} step={field.kind === "number" ? "any" : undefined} value={draft.values[field.key] ?? ""} onChange={event => setDraft({ ...draft, values: { ...draft.values, [field.key]: event.target.value } })} className="mt-1 w-full rounded-lg border p-2" /></label>)}</div>
       <button disabled={saving} className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Updating…" : "Save changes"}</button>
     </form> : null}
     {loading ? <p className="py-8 text-center text-sm text-slate-500">Loading reports…</p> : !rows.length ? <p className="py-8 text-center text-sm text-slate-500">No report records found.</p> :
