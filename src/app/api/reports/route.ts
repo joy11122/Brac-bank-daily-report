@@ -17,19 +17,18 @@ export async function GET(request: NextRequest) {
     if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return NextResponse.json({ error: "Date must use YYYY-MM-DD format." }, { status: 400 });
     }
-    const query = date
-      ? {
-          reportDate: {
-            $gte: new Date(date + "T00:00:00.000Z"),
-            $lt: new Date(new Date(date + "T00:00:00.000Z").getTime() + 86400000),
-          },
-        }
-      : {};
+    const query: Record<string, unknown> = { ownerId: access.user.id };
+    if (date) {
+      query.reportDate = {
+        $gte: new Date(date + "T00:00:00.000Z"),
+        $lt: new Date(new Date(date + "T00:00:00.000Z").getTime() + 86400000),
+      };
+    }
     const reports = await DailyReport.find(query).sort({ reportDate: -1, serialNumber: 1 }).limit(500).lean();
-    return NextResponse.json({ data: reports });
+    return NextResponse.json({ data: reports }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("GET reports failed", error);
-    return NextResponse.json({ error: "Could not load reports. Check MongoDB configuration." }, { status: 503 });
+    return NextResponse.json({ error: "Could not load your reports. Check MongoDB configuration." }, { status: 503 });
   }
 }
 
@@ -44,18 +43,19 @@ export async function POST(request: NextRequest) {
     await connectToDatabase();
     const reportDate = new Date(result.data.reportDate + "T00:00:00.000Z");
     const doc = await DailyReport.create({
+      ownerId: access.user.id,
       reportDate,
       serialNumber: result.data.serialNumber,
       memberGroupId: result.data.memberGroupId,
       values: result.data.values,
     });
 
-    await recalculateMonthlyCumulative(result.data.memberGroupId, reportDate);
-    const savedReport = await DailyReport.findById(doc._id).lean();
-    return NextResponse.json({ data: savedReport }, { status: 201 });
+    await recalculateMonthlyCumulative(access.user.id, result.data.memberGroupId, reportDate);
+    const savedReport = await DailyReport.findOne({ _id: doc._id, ownerId: access.user.id }).lean();
+    return NextResponse.json({ data: savedReport }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
-      return NextResponse.json({ error: "This serial number already exists for that date." }, { status: 409 });
+      return NextResponse.json({ error: "This serial number already exists for that date in your account." }, { status: 409 });
     }
     console.error("POST reports failed", error);
     return NextResponse.json({ error: "Could not save report." }, { status: 503 });
