@@ -20,7 +20,6 @@ export default function ReportTable() {
   useEffect(() => {
     let active = true;
     const query = date ? "?date=" + encodeURIComponent(date) : "";
-    setLoading(true);
     fetch("/api/reports" + query)
       .then(async response => {
         const result = await response.json();
