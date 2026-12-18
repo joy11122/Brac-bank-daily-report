@@ -68,7 +68,10 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   try {
     await connectToDatabase();
-    const existing = await DailyReport.findById(id).lean();
+    const existing = (await DailyReport.findById(id).lean()) as {
+      memberGroupId: string;
+      reportDate: Date;
+    } | null;
     if (!existing) return NextResponse.json({ error: "Report not found." }, { status: 404 });
 
     await DailyReport.findByIdAndDelete(id);
