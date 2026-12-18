@@ -51,12 +51,14 @@ export const {handlers,auth,signIn,signOut}=NextAuth({
    }else if(user){
     token.userId=user.id;
     token.role=(user as {role?:"ADMIN"|"OPERATOR"}).role??"OPERATOR";
+    token.name=user.name;
    }
    return token;
   },
   async session({session,token}){
    if(session.user){
     session.user.id=String(token.userId??token.sub??"");
+    session.user.name=typeof token.name==="string"?token.name:session.user.name;
     session.user.role=token.role==="ADMIN"?"ADMIN":"OPERATOR";
    }
    return session;
