@@ -2,6 +2,7 @@
 import {FormEvent,useState} from "react";
 import {useRouter} from "next/navigation";
 import {signIn} from "next-auth/react";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 export default function LoginForm(){
  const router=useRouter();
@@ -43,13 +44,13 @@ export default function LoginForm(){
    <p className="mt-2 text-sm text-slate-600">Use your assigned reporting account.</p>
    <button type="button" onClick={googleLogin} disabled={busy} className="mt-6 flex w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50">
     <span aria-hidden="true" className="text-lg font-bold text-blue-600">G</span>
-    Continue with Google
+    {busy ? <LoadingSpinner label="Signing in…" /> : "Continue with Google"}
    </button>
    <div className="my-5 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200"/><span>OR CONTINUE WITH EMAIL</span><span className="h-px flex-1 bg-slate-200"/></div>
    <label className="block text-sm font-medium">Email<input required type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-lg border px-3 py-2.5"/></label>
    <label className="mt-4 block text-sm font-medium">Password<input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-lg border px-3 py-2.5"/></label>
    {error?<p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>:null}
-   <button type="submit" disabled={busy} className="mt-6 w-full rounded-lg bg-emerald-800 px-4 py-3 font-semibold text-white disabled:opacity-50">{busy?"Signing in…":"Sign in with Email"}</button>
+   <button type="submit" disabled={busy} className="mt-6 w-full rounded-lg bg-emerald-800 px-4 py-3 font-semibold text-white disabled:opacity-50">{busy?<LoadingSpinner label="Signing in…" />:"Sign in with Email"}</button>
    <p className="mt-4 text-xs leading-5 text-slate-500">Google sign-in is available only to active users already registered by an administrator.</p>
   </form>
  );

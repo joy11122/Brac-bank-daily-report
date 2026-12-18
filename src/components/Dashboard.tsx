@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import LoadingSpinner from "@/components/LoadingSpinner";
 type DashboardData = { totalReports: number; todayReports: number; monthReports: number; recentReports: Array<{ id: string; reportDate: string; serialNumber: number; memberGroupId: string }> };
 const cards = [
   { key: "todayReports", label: "Today's reports", description: "Records entered today" },
@@ -43,7 +44,7 @@ export default function Dashboard() {
         {cards.map((card) => (
           <article key={card.key} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-sm font-medium text-slate-600">{card.label}</p>
-            <p className="mt-3 text-3xl font-bold tabular-nums text-slate-950">{loading ? "—" : data?.[card.key] ?? "—"}</p>
+            <p className="mt-3 text-3xl font-bold tabular-nums text-slate-950">{loading ? <span className="skeleton mt-1 block h-9 w-20" aria-label="Loading statistic" /> : data?.[card.key] ?? "—"}</p>
             <p className="mt-2 text-xs text-slate-500">{card.description}</p>
           </article>
         ))}
@@ -56,7 +57,7 @@ export default function Dashboard() {
           <div><h2 className="font-semibold text-slate-950">Recent reports</h2><p className="mt-1 text-xs text-slate-500">Latest five saved records</p></div>
           <Link href="/reports" className="text-sm font-semibold text-emerald-800 hover:underline">View all reports</Link>
         </div>
-        {loading ? <p className="py-8 text-center text-sm text-slate-500">Loading dashboard…</p>
+        {loading ? <div className="space-y-3 py-3" aria-label="Loading recent reports"><LoadingSpinner label="Loading recent reports" className="mb-2 text-xs text-slate-500" />{Array.from({ length: 3 }, (_, index) => <div key={index} className="skeleton h-10 w-full" />)}</div>
           : !data?.recentReports.length ? <p className="py-8 text-center text-sm text-slate-500">No reports saved yet. Create your first daily report.</p>
           : <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-left text-sm"><thead><tr className="border-b border-slate-200 text-xs text-slate-500"><th className="px-3 py-3 font-semibold">Report date</th><th className="px-3 py-3 font-semibold">Serial number</th><th className="px-3 py-3 font-semibold">Member / group ID</th></tr></thead><tbody>{data.recentReports.map((report) => <tr key={report.id} className="border-b border-slate-100 last:border-0"><td className="px-3 py-3 tabular-nums">{new Date(report.reportDate).toLocaleDateString("en-GB")}</td><td className="px-3 py-3 tabular-nums">{report.serialNumber}</td><td className="px-3 py-3">{report.memberGroupId || "—"}</td></tr>)}</tbody></table></div>}
       </section>

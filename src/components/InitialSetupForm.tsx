@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 export default function InitialSetupForm() {
   const router = useRouter();
@@ -57,7 +58,7 @@ export default function InitialSetupForm() {
         <h1 className="mt-2 text-2xl font-bold text-slate-900">Initial administrator setup</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">Create the first administrator account. This page closes permanently after setup.</p>
         {available === null ? (
-          <p role="status" className="mt-6 text-sm text-slate-600">Checking setup availability…</p>
+          <div className="mt-6 text-sm text-slate-600"><LoadingSpinner label="Checking setup availability…" /></div>
         ) : !available ? (
           <div className="mt-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
             Initial setup is closed. Sign in with your administrator account.
@@ -79,7 +80,7 @@ export default function InitialSetupForm() {
               <span className="mt-1 block text-xs text-slate-500">Use at least 12 characters.</span>
             </label>
             {error ? <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
-            <button type="submit" disabled={busy} className="mt-6 w-full rounded-lg bg-emerald-800 px-4 py-3 font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50">{busy ? "Creating administrator…" : "Create first administrator"}</button>
+            <button type="submit" disabled={busy} className="mt-6 w-full rounded-lg bg-emerald-800 px-4 py-3 font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50">{busy ? <LoadingSpinner label="Creating administrator…" /> : "Create first administrator"}</button>
           </>
         )}
         {error && available === null ? <p role="alert" className="mt-4 text-sm text-red-700">{error}</p> : null}

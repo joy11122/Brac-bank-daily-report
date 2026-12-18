@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { FIELD_GROUPS, REPORT_FIELDS } from "@/lib/report-fields";
+import LoadingSpinner from "@/components/LoadingSpinner";
 export default function ReportForm() {
  const [date,setDate]=useState(new Date().toISOString().slice(0,10));
  const [serial,setSerial]=useState("");
@@ -34,6 +35,6 @@ export default function ReportForm() {
    </div>
   </section>)}
   {message?<p role="status" className="rounded-lg bg-slate-100 p-3 text-sm">{message}</p>:null}
-  <button disabled={busy} className="rounded-xl bg-emerald-800 px-6 py-3 font-semibold text-white hover:bg-emerald-900 disabled:opacity-50">{busy?"Saving…":"Save daily report"}</button>
+  <button disabled={busy} className="rounded-xl bg-emerald-800 px-6 py-3 font-semibold text-white hover:bg-emerald-900 disabled:opacity-50">{busy?<LoadingSpinner label="Saving report…" />:"Save daily report"}</button>
  </form>;
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { REPORT_FIELDS } from "@/lib/report-fields";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 type Row = { _id: string; reportDate: string; serialNumber: number; memberGroupId: string; values: Record<string, string | number> };
 type Draft = { reportDate: string; serialNumber: string; memberGroupId: string; values: Record<string, string> };
@@ -16,6 +17,7 @@ export default function ReportTable() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [exporting, setExporting] = useState<"excel" | "pdf" | null>(null);
 
   useEffect(() => {
@@ -73,6 +75,8 @@ export default function ReportTable() {
 
   async function remove(id: string) {
     if (!window.confirm("Delete this report record? This cannot be undone.")) return;
+    setDeletingId(id);
+    setError("");
     try {
       const response = await fetch("/api/reports/" + id, { method: "DELETE" });
       const result = await response.json();
@@ -84,6 +88,8 @@ export default function ReportTable() {
       if (editingId === id) { setEditingId(null); setDraft(null); }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to delete report.");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -167,7 +173,7 @@ export default function ReportTable() {
   return <section className="rounded-2xl border border-slate-200 bg-white p-5">
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <label className="text-sm font-medium">Filter by date<input type="date" value={date} onChange={event => { setLoading(true); setDate(event.target.value); }} className="mt-1 block rounded-lg border border-slate-300 px-3 py-2" /></label>
-      <div className="flex flex-wrap gap-2"><button onClick={exportExcel} disabled={!rows.length || exporting !== null} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">{exporting === "excel" ? "Preparing Excel…" : "Export Excel"}</button><button onClick={exportPdf} disabled={!rows.length || exporting !== null} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">{exporting === "pdf" ? "Preparing PDF…" : "Export PDF"}</button><button onClick={exportCsv} disabled={!rows.length || exporting !== null} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">Export CSV</button></div>
+      <div className="flex flex-wrap gap-2"><button onClick={exportExcel} disabled={!rows.length || exporting !== null} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">{exporting === "excel" ? <LoadingSpinner label="Preparing Excel…" /> : "Export Excel"}</button><button onClick={exportPdf} disabled={!rows.length || exporting !== null} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">{exporting === "pdf" ? <LoadingSpinner label="Preparing PDF…" /> : "Export PDF"}</button><button onClick={exportCsv} disabled={!rows.length || exporting !== null} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">Export CSV</button></div>
     </div>
     {error ? <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
     {editingId && draft ? <form onSubmit={saveEdit} className="mb-5 space-y-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
@@ -178,10 +184,10 @@ export default function ReportTable() {
         <label className="text-sm">Member / Group ID *<input required value={draft.memberGroupId} onChange={event => setDraft({ ...draft, memberGroupId: event.target.value })} className="mt-1 w-full rounded-lg border p-2" /></label>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{columns.map(field => <label key={field.key} className="text-sm">{field.label}{["previousDueCumulative","cumulativeAmount","cumulativeCount"].includes(field.key) ? " (Auto)" : ""}<input disabled={["previousDueCumulative","cumulativeAmount","cumulativeCount"].includes(field.key)} type={field.kind === "number" ? "number" : "text"} min={field.kind === "number" ? "0" : undefined} step={field.kind === "number" ? "any" : undefined} value={draft.values[field.key] ?? ""} onChange={event => setDraft({ ...draft, values: { ...draft.values, [field.key]: event.target.value } })} className="mt-1 w-full rounded-lg border p-2" /></label>)}</div>
-      <button disabled={saving} className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Updating…" : "Save changes"}</button>
+      <button disabled={saving} className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? <LoadingSpinner label="Updating…" /> : "Save changes"}</button>
     </form> : null}
-    {loading ? <p className="py-8 text-center text-sm text-slate-500">Loading reports…</p> : !rows.length ? <p className="py-8 text-center text-sm text-slate-500">No report records found.</p> :
-      <div className="overflow-x-auto"><table className="w-full min-w-[1000px] border-collapse text-left text-xs"><thead><tr className="bg-slate-50">{["Date", "Serial", "Member / Group", ...columns.map(field => field.label), "Actions"].map(heading => <th key={heading} className="border border-slate-200 px-3 py-2 font-semibold">{heading}</th>)}</tr></thead><tbody>{rows.map(row => <tr key={row._id}>{[row.reportDate.slice(0, 10), row.serialNumber, row.memberGroupId, ...columns.map(field => row.values[field.key] ?? "")].map((value, index) => <td key={index} className="border border-slate-200 px-3 py-2">{String(value)}</td>)}<td className="whitespace-nowrap border border-slate-200 px-3 py-2"><button onClick={() => startEdit(row)} className="mr-3 font-semibold text-emerald-800">Edit</button><button onClick={() => remove(row._id)} className="font-semibold text-red-700">Delete</button></td></tr>)}</tbody></table></div>}
+    {loading ? <div className="space-y-3 py-3" aria-label="Loading reports"><LoadingSpinner label="Loading reports" className="mb-2 text-xs text-slate-500" />{Array.from({ length: 5 }, (_, index) => <div key={index} className="skeleton h-10 w-full" />)}</div> : !rows.length ? <p className="py-8 text-center text-sm text-slate-500">No report records found.</p> :
+      <div className="overflow-x-auto"><table className="w-full min-w-[1000px] border-collapse text-left text-xs"><thead><tr className="bg-slate-50">{["Date", "Serial", "Member / Group", ...columns.map(field => field.label), "Actions"].map(heading => <th key={heading} className="border border-slate-200 px-3 py-2 font-semibold">{heading}</th>)}</tr></thead><tbody>{rows.map(row => <tr key={row._id}>{[row.reportDate.slice(0, 10), row.serialNumber, row.memberGroupId, ...columns.map(field => row.values[field.key] ?? "")].map((value, index) => <td key={index} className="border border-slate-200 px-3 py-2">{String(value)}</td>)}<td className="whitespace-nowrap border border-slate-200 px-3 py-2"><button onClick={() => startEdit(row)} className="mr-3 font-semibold text-emerald-800">Edit</button><button onClick={() => remove(row._id)} disabled={deletingId !== null} className="font-semibold text-red-700 disabled:opacity-50">{deletingId === row._id ? <LoadingSpinner label="Deleting…" /> : "Delete"}</button></td></tr>)}</tbody></table></div>}
     <p className="mt-3 text-xs text-slate-500">Showing up to 500 records. Excel, PDF and CSV exports include the currently loaded rows.</p>
   </section>;
 }
