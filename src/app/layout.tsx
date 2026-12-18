@@ -12,11 +12,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const session = await auth();
   const authenticated = Boolean(session?.user?.id);
   const role = session?.user?.role;
+  const userName = session?.user?.name;
 
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col">
-        <SiteNavigation authenticated={authenticated} role={role} />
+        <SiteNavigation authenticated={authenticated} role={role} userName={userName} />
         <div className="flex-1">{children}</div>
         <SiteFooter authenticated={authenticated} role={role} />
       </body>
