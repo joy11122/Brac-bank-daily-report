@@ -21,15 +21,13 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (!parsed.data) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
     await connectToDatabase();
-    const previous = (await DailyReport.findById(id).lean()) as {
-      memberGroupId: string;
-      reportDate: Date;
-    } | null;
+    const previous = await DailyReport.findOne({ _id: id, ownerId: access.user.id })
+      .select("memberGroupId reportDate").lean() as { memberGroupId: string; reportDate: Date } | null;
     if (!previous) return NextResponse.json({ error: "Report not found." }, { status: 404 });
 
     const nextDate = new Date(parsed.data.reportDate + "T00:00:00.000Z");
-    const updated = await DailyReport.findByIdAndUpdate(
-      id,
+    const updated = await DailyReport.findOneAndUpdate(
+      { _id: id, ownerId: access.user.id },
       {
         reportDate: nextDate,
         serialNumber: parsed.data.serialNumber,
@@ -40,19 +38,17 @@ export async function PATCH(request: Request, context: RouteContext) {
     );
     if (!updated) return NextResponse.json({ error: "Report not found." }, { status: 404 });
 
-    await recalculateMonthlyCumulative(previous.memberGroupId, previous.reportDate);
-    if (
-      previous.memberGroupId !== parsed.data.memberGroupId ||
-      previous.reportDate.toISOString().slice(0, 7) !== parsed.data.reportDate.slice(0, 7)
-    ) {
-      await recalculateMonthlyCumulative(parsed.data.memberGroupId, nextDate);
+    await recalculateMonthlyCumulative(access.user.id, previous.memberGroupId, previous.reportDate);
+    if (previous.memberGroupId !== parsed.data.memberGroupId ||
+      previous.reportDate.toISOString().slice(0, 7) !== parsed.data.reportDate.slice(0, 7)) {
+      await recalculateMonthlyCumulative(access.user.id, parsed.data.memberGroupId, nextDate);
     }
 
-    const savedReport = await DailyReport.findById(id).lean();
-    return NextResponse.json({ data: savedReport });
+    const savedReport = await DailyReport.findOne({ _id: id, ownerId: access.user.id }).lean();
+    return NextResponse.json({ data: savedReport }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
-      return NextResponse.json({ error: "This serial number already exists for that date." }, { status: 409 });
+      return NextResponse.json({ error: "This serial number already exists for that date in your account." }, { status: 409 });
     }
     console.error("PATCH report failed", error);
     return NextResponse.json({ error: "Could not update report." }, { status: 503 });
@@ -68,14 +64,12 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   try {
     await connectToDatabase();
-    const existing = (await DailyReport.findById(id).lean()) as {
-      memberGroupId: string;
-      reportDate: Date;
-    } | null;
+    const existing = await DailyReport.findOne({ _id: id, ownerId: access.user.id })
+      .select("memberGroupId reportDate").lean() as { memberGroupId: string; reportDate: Date } | null;
     if (!existing) return NextResponse.json({ error: "Report not found." }, { status: 404 });
 
-    await DailyReport.findByIdAndDelete(id);
-    await recalculateMonthlyCumulative(existing.memberGroupId, existing.reportDate);
+    await DailyReport.deleteOne({ _id: id, ownerId: access.user.id });
+    await recalculateMonthlyCumulative(access.user.id, existing.memberGroupId, existing.reportDate);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("DELETE report failed", error);
