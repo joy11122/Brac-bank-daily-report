@@ -12,7 +12,6 @@ export const REPORT_FIELDS: ReportField[] = [
   { key: "cumulativeAmount", label: "Cumulative amount (Tk.)", kind: "number", group: "Amount position", unit: "BDT" },
   { key: "lastMonthPosition", label: "Last month position", kind: "number", group: "Position" },
   { key: "todayPosition", label: "Today position", kind: "number", group: "Position" },
-  { key: "upDown", label: "Up / Down", kind: "text", group: "Position" },
   { key: "monthlyTarget", label: "Monthly target", kind: "number", group: "Monthly performance", unit: "BDT" },
   { key: "todayAchievement", label: "Today achievement", kind: "number", group: "Monthly performance" },
   { key: "activeMembers", label: "Active members", kind: "number", group: "Member status" },
