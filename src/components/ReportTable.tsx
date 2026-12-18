@@ -149,7 +149,7 @@ export default function ReportTable() {
     const headers = Object.keys(records[0]);
     const safeCell = (value: unknown) => {
       const text = String(value ?? "");
-      const safe = /^[\\t\\r=+\\-@]/.test(text) ? "'" + text : text;
+      const safe = /^[\t\r=+\-@]/.test(text) ? "'" + text : text;
       return '"' + safe.replace(/"/g, '""') + '"';
     };
     const lines = [headers.map(safeCell).join(","), ...records.map(record => headers.map(header => safeCell(record[header as keyof typeof record])).join(","))];
