@@ -105,7 +105,7 @@ export default function ReportTable() {
 
   return <section className="rounded-2xl border border-slate-200 bg-white p-5">
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-      <label className="text-sm font-medium">Filter by date<input type="date" value={date} onChange={event => setDate(event.target.value)} className="mt-1 block rounded-lg border border-slate-300 px-3 py-2" /></label>
+      <label className="text-sm font-medium">Filter by date<input type="date" value={date} onChange={event => { setLoading(true); setDate(event.target.value); }} className="mt-1 block rounded-lg border border-slate-300 px-3 py-2" /></label>
       <div className="flex gap-2"><button onClick={exportCsv} disabled={!rows.length} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">Export CSV</button><button onClick={() => window.print()} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">Print / PDF</button></div>
     </div>
     {error ? <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
