@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
+import SiteNavigation, { SiteFooter } from "@/components/SiteNavigation";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -6,10 +8,18 @@ export const metadata: Metadata = {
   description: "Daily microfinance reporting and collection management.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const session = await auth();
+  const authenticated = Boolean(session?.user?.id);
+  const role = session?.user?.role;
+
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className="flex min-h-screen flex-col">
+        <SiteNavigation authenticated={authenticated} role={role} />
+        <div className="flex-1">{children}</div>
+        <SiteFooter authenticated={authenticated} role={role} />
+      </body>
     </html>
   );
 }
