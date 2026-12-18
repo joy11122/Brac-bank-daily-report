@@ -153,7 +153,7 @@ export default function ReportTable() {
       return '"' + safe.replace(/"/g, '""') + '"';
     };
     const lines = [headers.map(safeCell).join(","), ...records.map(record => headers.map(header => safeCell(record[header as keyof typeof record])).join(","))];
-    const blob = new Blob(["\\uFEFF" + lines.join("\\n")], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });charset=utf-8" });
     const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
     anchor.href = url; anchor.download = "brac-daily-report" + (date ? "-" + date : "") + ".csv";
     anchor.click(); URL.revokeObjectURL(url);
