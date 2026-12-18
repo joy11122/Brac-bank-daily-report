@@ -21,7 +21,10 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (!parsed.data) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
     await connectToDatabase();
-    const previous = await DailyReport.findById(id).lean();
+    const previous = (await DailyReport.findById(id).lean()) as {
+      memberGroupId: string;
+      reportDate: Date;
+    } | null;
     if (!previous) return NextResponse.json({ error: "Report not found." }, { status: 404 });
 
     const nextDate = new Date(parsed.data.reportDate + "T00:00:00.000Z");
